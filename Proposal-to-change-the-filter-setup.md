@@ -21,5 +21,14 @@ $this->filters('index')->get();
     ->contain([
         'Cities'
     ]);
+
+// Or maybe this?
+ $query = $this->Country
+    ->applyFilter('index', $this->request->query)
+    ->where(['name !=' => null])
+    ->order(['Country.id' => 'asc'])
+    ->contain([
+        'Cities'
+    ]);
 ```
 
