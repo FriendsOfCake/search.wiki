@@ -1,0 +1,1 @@
+> This is an issues tracker not a help forum. If you need help understanding/implementing something use one of CakePHP's help forums.
