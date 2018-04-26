@@ -1,1 +1,0 @@
-Please see https://github.com/FriendsOfCake/search/issues/16
