@@ -48,14 +48,25 @@ The other rule then does the actual filtering.
 ]);
 ```
 
-For this to work, we also need to remove those from the query if there is no actual "search" (default values):
+For this to work, we also need to define emptiness across two fields and pass that to the `SearchComponent`:
 ```php
-// Trick to avoid it being counted as isSearch for default range
-$queryParams = $this->request->getQuery();
-if ($min && (int)$this->request->getQuery('price_min') === (int)$min->price && $max && (int)$this->request->getQuery('price_max') === (int)ceil((float)$max->price)) {
-	unset($queryParams['price_min']);
-	unset($queryParams['price_max']);
-}
+// In your controller
+$checkEmpty = function ($value, array $params) use (Price $minPrice, Price $maxPrice): bool {
+    $minValue = (int)$minPrice->price;
+    $maxValue = (int)ceil((float)$maxPrice->price);
 
-$query = $productsTable->find('search', search: $queryParams);
+    if (empty($params['price_min']) || empty($params['price_max'])) {
+        return true;
+    }
+
+    if ((string)$minValue === $params['price_min'] && (string)$maxValue === $params['price_max']) {
+        return true;
+    }
+
+    return false;
+};
+$this->Search->setConfig('emptyValues', [
+    'price_min' => $checkEmpty,
+    'price_max' => $checkEmpty,
+]);
 ```
