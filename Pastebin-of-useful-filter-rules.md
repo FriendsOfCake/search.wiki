@@ -11,7 +11,7 @@
     },
 ])
 ```
-Same works for `is_stock` and `> 0` vs `<= 0` etc.
+Same works for `in_stock` and `> 0` vs `<= 0` etc.
 
 
 ### Range filter (combination of min/max):
