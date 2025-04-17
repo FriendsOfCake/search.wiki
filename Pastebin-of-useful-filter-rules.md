@@ -23,8 +23,8 @@ The other rule then does the actual filtering.
 ```php
 ->callback('price_max', [
 	'callback' => function (SelectQuery $query, array $args, $filter) {
-		$min = (int)$args['price_min'];
-		$max = (int)ceil((float)$args['price_max'] ?? null);
+		$min = isset($args['price_min']) ? (int)$args['price_min'] : 0;
+		$max = isset($args['price_max']) ? (int)ceil((float)$args['price_max']) : 0;
 
 		if (!$min && !$max || $max < $min) {
 			return false;
@@ -35,8 +35,8 @@ The other rule then does the actual filtering.
 ])
 ->callback('price_min', [
 	'callback' => function (SelectQuery $query, array $args, $filter) {
-		$min = (int)$args['price_min'];
-		$max = (int)ceil((float)$args['price_max'] ?? null);
+		$min = isset($args['price_min']) ? (int)$args['price_min'] : 0;
+		$max = isset($args['price_max']) ? (int)ceil((float)$args['price_max']) : 0;
 		if (!$min && !$max || $max < $min) {
 			return false;
 		}
