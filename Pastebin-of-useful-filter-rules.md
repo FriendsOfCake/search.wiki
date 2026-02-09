@@ -70,3 +70,60 @@ $this->Search->setConfig('emptyValues', [
     'price_max' => $checkEmpty,
 ]);
 ```
+
+### Default Filter Value (without triggering isSearch)
+
+Sometimes you want a filter to apply a non-empty default condition.
+For example, showing only "enabled" records by default, with options to show "disabled" or "all".
+Using default config would show reset button even in default case.
+
+The key is using `alwaysRun: true` with `filterEmpty: false`, and returning `false` from your callback for the default state.
+
+```php
+// In your FilterCollection
+$this->callback('status', [
+    'callback' => function (SelectQuery $query, array $args, $filter): bool {
+        $value = $args['status'] ?? null;
+
+        if ($value === '-1') {
+            // "All" - user explicitly chose no filter
+            return true; // Counts as active search
+        }
+        if ($value === '0') {
+            // "Inactive" - user explicitly chose this
+            $query->where(['Records.active' => false]);
+            return true; // Counts as active search
+        }
+
+        // Default (empty or null) = active records only
+        $query->where(['Records.active' => true]);
+        return false; // Default state, doesn't count as active search
+    },
+    'alwaysRun' => true,
+    'filterEmpty' => false,
+]);
+```
+
+In your template, use empty string for the default option:
+
+```php
+<?= $this->Form->control('status', [
+    'type' => 'select',
+    'options' => [
+        '' => __('Active'),      // Default - empty string
+        '0' => __('Inactive'),
+        '-1' => __('All'),
+    ],
+]) ?>
+
+<?php if ($this->Search->isSearch()) { ?>
+    <?= $this->Search->resetLink(__('Reset')) ?>
+<?php } ?>
+```
+
+**How it works:**
+
+- `alwaysRun: true` ensures the callback executes even when the field is not in the request
+- `filterEmpty: false` prevents skipping when the value is empty
+- Returning `false` from the callback tells the Search plugin this filter didn't "actively" modify the query (even though it did add a where clause)
+- Returning `true` signals an active search, which makes `isSearch()` return true and shows the Reset button
